@@ -1,1 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>14/05/26</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Press Start 2P', monospace;
+      background-color: #000000;
+    }
+
+    /* AVISO DE GIRAR PANTALLA SI ESTÁ VERTICAL */
+    #rotate-lock {
+      position: fixed;
+      inset: 0;
+      background: #140810;
+      color: #ff77b7;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 20px;
+    }
+
+    .phone-icon {
+      width: 48px;
+      height: 82px;
+      border: 4px solid #ff77b7;
+      border-radius: 10px;
+      position: relative;
+      animation: rotatePhone 1.8s ease-in-out infinite;
+    }
+
+    .phone-icon::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff77b7;
+    }
+
+    @keyframes rotatePhone {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    #rotate-lock h2 {
+      font-size: clamp(13px, 4vw, 18px);
+      line-height: 1.6;
+      color: #ffffff;
+    }
+
+    #rotate-lock p {
+      font-size: clamp(10px, 3vw, 13px);
+      color: #ff9ecb;
+      line-height: 1.5;
+    }
+
+    @media screen and (orientation: portrait) {
+      #rotate-lock {
+        display: flex !important;
+      }
+    }
+
+    /* PANTALLA INICIAL ROSADA */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle at center, #ffc2df 0%, #ff8fc3 60%, #ff6eb2 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 3vh, 22px);
+      padding: 10px;
+      z-index: 10;
+      transition: opacity 0.6s ease;
+    }
+
+    #hearts-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .center-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 3.2vh, 20px);
+      max-height: 100%;
+    }
+
+    .pixel-heart-wrapper {
+      position: relative;
+      width: min(44vh, 220px);
+      height: min(40vh, 200px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: heartbeat 1.25s infinite ease-in-out;
+      filter: drop-shadow(0 8px 0 rgba(168, 22, 86, 0.35));
+    }
+
+    .pixel-heart-wrapper svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .heart-date {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ffffff;
+      font-size: clamp(10px, 3.2vh, 16px);
+      text-shadow: 2px 2px 0 #8c0d43, -1px -1px 0 #8c0d43;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.07); }
+      30% { transform: scale(0.98); }
+      45% { transform: scale(1.05); }
+      65% { transform: scale(1); }
+    }
+
+    #btn-start {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(10px, 2.8vh, 14px);
+      color: #ffffff;
+      background: #e61c72;
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 0 #8c0d43, 0 8px 14px rgba(0,0,0,0.25);
+      padding: clamp(9px, 2.2vh, 14px) clamp(16px, 4vw, 24px);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+    }
+
+    #btn-start:hover {
+      background: #ff2a85;
+    }
+
+    #btn-start:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #8c0d43;
+    }
+
+    /* PANTALLA NEGRA DE TRANSICIÓN */
+    #black-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background-color: #000000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+    }
+
+    #story-text {
+      color: #ffffff;
+      font-size: clamp(14px, 4.5vh, 24px);
+      text-align: center;
+      line-height: 1.6;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      text-shadow: 0 0 10px rgba(255, 143, 195, 0.35);
+    }
+
+    /* ESCENA 3D ESTILO PS1 / BAD PARENTING */
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: #0d0d10;
+      display: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    #three-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Filtro CRT / PS1 sutil */
+    #ps1-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.55) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.12) 0px,
+          rgba(0, 0, 0, 0.12) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      z-index: 32;
+    }
+
+    /* Cartel flotante sobre la cabeza de Ale */
+    #ale-bubble {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -100%);
+      background: #141218;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 0 #000000;
+      padding: 8px 12px;
+      font-size: clamp(9px, 2.4vh, 13px);
+      line-height: 1.4;
+      white-space: nowrap;
+      pointer-events: none;
+      display: none;
+      z-index: 35;
+    }
+
+    #ale-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 6px 0;
+      border-style: solid;
+      border-color: #ffffff transparent transparent;
+    }
+
+    /* HUD superior del día */
+    #day-hud {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: clamp(9px, 2.2vh, 12px);
+      text-shadow: 2px 2px 0 #000;
+      z-index: 36;
+      pointer-events: none;
+    }
+
+    /* Botón de siguiente escena cuando termina la cinemática del Día 1 */
+    #btn-next-scene {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(9px, 2.3vh, 12px);
+      color: #ffffff;
+      background: #801830;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 0 #000000;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: none;
+      z-index: 40;
+    }
+
+    #btn-next-scene:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AVISO SI EL CELULAR ESTÁ PARADO -->
+  <div id="rotate-lock">
+    <div class="phone-icon"></div>
+    <h2>GIRÁ EL CELU DE COSTADO</h2>
+    <p>Sí o sí se juega en horizontal amor ❤️</p>
+  </div>
+
+  <!-- PANTALLA INICIAL -->
+  <div id="intro-screen">
+    <canvas id="hearts-canvas"></canvas>
+
+    <div class="center-content">
+      <div class="pixel-heart-wrapper">
+        <svg viewBox="0 0 16 14" shape-rendering="crispEdges">
+          <path fill="#ffffff" d="M2,0 h4 v1 h1 v1 h2 v-1 h1 v-1 h4 v1 h1 v1 h1 v5 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-2 v1 h-2 v-1 h-2 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 v-5 h1 v-1 h1 z"/>
+          <path fill="#ff1e7a" d="M2,1 h4 v1 h1 v1 h2 v-1 h1 v-1 h4 v1 h1 v5 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-2 v1 h-2 v-1 h-2 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 v-5 h1 z"/>
+          <path fill="#ff85b8" d="M3,2 h2 v1 h-1 v2 h-1 z"/>
+          <path fill="#c40d59" d="M14,2 h1 v5 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-2 v1 h-2 v-1 h2 v-1 h2 v-1 h1 v-1 h1 v-2 h1 z"/>
+        </svg>
+        <div class="heart-date">14/05/26</div>
+      </div>
+
+      <button id="btn-start">que paso?</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA NEGRA DE DIÁLOGOS -->
+  <div id="black-screen">
+    <div id="story-text"></div>
+  </div>
+
+  <!-- ESCENA 3D DÍA 1 -->
+  <div id="game-container">
+    <canvas id="three-canvas"></canvas>
+    <div id="ps1-overlay"></div>
+    <div id="day-hud">DÍA 1 - AULA</div>
+    <div id="ale-bubble">Gallo</div>
+    <button id="btn-next-scene">CONTINUAR ▶</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ==========================================
+    // 1. LLUVIA DE CORAZONES EN PANTALLA INICIAL
+    // ==========================================
+    const canvas = document.getElementById('hearts-canvas');
+    const ctx = canvas.getContext('2d');
+    let hearts = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const heartPattern = [
+      [0,1,1,0,1,1,0],
+      [1,1,1,1,1,1,1],
+      [1,1,1,1,1,1,1],
+      [0,1,1,1,1,1,0],
+      [0,0,1,1,1,0,0],
+      [0,0,0,1,0,0,0]
+    ];
+
+    const colors = ['#ff1e7a', '#ff4d97', '#ffffff', '#d90b60', '#ff75af'];
+
+    function createHeart(randomY = false) {
+      return {
+        x: Math.random() * canvas.width,
+        y: randomY ? Math.random() * canvas.height : -30,
+        size: Math.floor(Math.random() * 2) + 2,
+        speedY: Math.random() * 1.4 + 0.7,
+        drift: (Math.random() - 0.5) * 0.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.55 + 0.35
+      };
+    }
+
+    for (let i = 0; i < 38; i++) {
+      hearts.push(createHeart(true));
+    }
+
+    function drawPixelHeart(h) {
+      ctx.save();
+      ctx.globalAlpha = h.alpha;
+      ctx.fillStyle = h.color;
+      for (let r = 0; r < heartPattern.length; r++) {
+        for (let c = 0; c < heartPattern[r].length; c++) {
+          if (heartPattern[r][c] === 1) {
+            ctx.fillRect(
+              Math.floor(h.x + c * h.size),
+              Math.floor(h.y + r * h.size),
+              h.size,
+              h.size
+            );
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    let animationRunning = true;
+    function animateHearts() {
+      if (!animationRunning) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < hearts.length; i++) {
+        const h = hearts[i];
+        h.y += h.speedY;
+        h.x += h.drift;
+        drawPixelHeart(h);
+
+        if (h.y > canvas.height + 20) {
+          hearts[i] = createHeart(false);
+        }
+      }
+      requestAnimationFrame(animateHearts);
+    }
+    animateHearts();
+
+    function tryLandscapeLock() {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }
+    document.body.addEventListener('click', tryLandscapeLock, { once: true });
+
+    // ==========================================
+    // 2. SECUENCIA DE TEXTOS HASTA "DÍA 1"
+    // ==========================================
+    const btnStart = document.getElementById('btn-start');
+    const introScreen = document.getElementById('intro-screen');
+    const blackScreen = document.getElementById('black-screen');
+    const storyText = document.getElementById('story-text');
+    const gameContainer = document.getElementById('game-container');
+
+    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function showTextStep(text, visibleMs) {
+      storyText.textContent = text;
+      storyText.style.opacity = '1';
+      await wait(visibleMs);
+      storyText.style.opacity = '0';
+      await wait(450);
+    }
+
+    btnStart.addEventListener('click', async () => {
+      btnStart.disabled = true;
+      tryLandscapeLock();
+
+      introScreen.style.opacity = '0';
+      await wait(600);
+      introScreen.style.display = 'none';
+      animationRunning = false;
+
+      blackScreen.style.display = 'flex';
+      await wait(250);
+
+      await showTextStep('Te olvidaste amor?', 1000);
+      await showTextStep('Mira te muestro amor', 1000);
+      await showTextStep('...', 1000);
+      await showTextStep('Día 1', 1300);
+
+      blackScreen.style.display = 'none';
+      gameContainer.style.display = 'block';
+      initDay1Scene();
+    });
+
+    // ==========================================
+    // 3. ESCENA 3D DÍA 1 (ESTILO PS1 / BAD PARENTING)
+    // ==========================================
+    function makePS1Texture(baseHex, noiseAmount = 14) {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d');
+      const col = new THREE.Color(baseHex);
+      const rBase = Math.floor(col.r * 255);
+      const gBase = Math.floor(col.g * 255);
+      const bBase = Math.floor(col.b * 255);
+
+      for (let y = 0; y < 64; y++) {
+        for (let x = 0; x < 64; x++) {
+          const dither = ((x + y) % 2 === 0 ? 1 : -1) * (noiseAmount * 0.45);
+          const n = (Math.random() - 0.5) * noiseAmount + dither;
+          const r = Math.min(255, Math.max(0, rBase + n));
+          const gr = Math.min(255, Math.max(0, gBase + n));
+          const b = Math.min(255, Math.max(0, bBase + n));
+          g.fillStyle = `rgb(${r|0},${gr|0},${b|0})`;
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function matPS1(hex, noise = 14) {
+      return new THREE.MeshLambertMaterial({
+        map: makePS1Texture(hex, noise),
+        flatShading: true
+      });
+    }
+
+    async function initDay1Scene() {
+      const threeCanvas = document.getElementById('three-canvas');
+      const aleBubble = document.getElementById('ale-bubble');
+      const btnNext = document.getElementById('btn-next-scene');
+
+      const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: false });
+      // Resolución baja estilo PS1 para el efecto retro
+      const ps1Scale = 0.42;
+      function updateRendererSize() {
+        const w = Math.max(320, Math.floor(window.innerWidth * ps1Scale));
+        const h = Math.max(180, Math.floor(window.innerHeight * ps1Scale));
+        renderer.setSize(w, h, false);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      }
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x16161c);
+      scene.fog = new THREE.Fog(0x16161c, 5, 16);
+
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 30);
+      window.addEventListener('resize', updateRendererSize);
+      updateRendererSize();
+
+      // Iluminación estilo Bad Parenting (luz fría de tubo fluorescente + sombras marcadas)
+      const ambient = new THREE.AmbientLight(0xcfd6e6, 0.55);
+      scene.add(ambient);
+
+      const ceilingLight1 = new THREE.PointLight(0xfff6e5, 0.9, 14);
+      ceilingLight1.position.set(0, 3.3, -1.5);
+      scene.add(ceilingLight1);
+
+      const ceilingLight2 = new THREE.PointLight(0xdfe8ff, 0.75, 14);
+      ceilingLight2.position.set(0, 3.3, 2.8);
+      scene.add(ceilingLight2);
+
+      // Materiales del aula
+      const wallMat = matPS1('#ebeae6', 12);     // Aula blanca
+      const ceilingMat = matPS1('#f2f2ef', 10);  // Techo blanco
+      const floorMat = matPS1('#7d7b78', 16);    // Piso gris aula
+      const boardMat = matPS1('#565b61', 15);    // Pizarrón gris
+      const boardFrameMat = matPS1('#382b24', 12);
+      const woodMat = matPS1('#8c6239', 14);
+      const metalMat = matPS1('#2b2d30', 10);
+
+      // Estructura del aula (ancho 8, alto 3.6, largo 10)
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 10), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      scene.add(floor);
+
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(8, 10), ceilingMat);
+      ceiling.rotation.x = Math.PI / 2;
+      ceiling.position.y = 3.6;
+      scene.add(ceiling);
+
+      // Pared frontal (donde está el pizarrón: z = -4.5)
+      const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.6), wallMat);
+      frontWall.position.set(0, 1.8, -4.5);
+      scene.add(frontWall);
+
+      // Pared trasera (fondo: z = 5.0)
+      const backWall = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.6), wallMat);
+      backWall.rotation.y = Math.PI;
+      backWall.position.set(0, 1.8, 5.0);
+      scene.add(backWall);
+
+      // Paredes laterales
+      const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.6), wallMat);
+      leftWall.rotation.y = Math.PI / 2;
+      leftWall.position.set(-4, 1.8, 0.25);
+      scene.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.6), wallMat);
+      rightWall.rotation.y = -Math.PI / 2;
+      rightWall.position.set(4, 1.8, 0.25);
+      scene.add(rightWall);
+
+      // Pizarrón gris al frente
+      const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.5, 0.08), boardFrameMat);
+      boardFrame.position.set(0, 1.85, -4.45);
+      scene.add(boardFrame);
+
+      const blackboard = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.32, 0.09), boardMat);
+      blackboard.position.set(0, 1.85, -4.44);
+      scene.add(blackboard);
+
+      // Tubos de luz en el techo
+      const tubeGeo = new THREE.BoxGeometry(1.8, 0.08, 0.22);
+      const tubeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const tube1 = new THREE.Mesh(tubeGeo, tubeMat);
+      tube1.position.set(0, 3.55, -1.5);
+      scene.add(tube1);
+      const tube2 = new THREE.Mesh(tubeGeo, tubeMat);
+      tube2.position.set(0, 3.55, 2.5);
+      scene.add(tube2);
+
+      // Helper para crear silla + pupitre
+      function createDeskAndChair(x, z) {
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+
+        // Mesa (pupitre) frente a la silla (hacia -z)
+        const top = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.58), woodMat);
+        top.position.set(0, 0.74, -0.45);
+        g.add(top);
+
+        const legPositions = [[-0.42, -0.68], [0.42, -0.68], [-0.42, -0.22], [0.42, -0.22]];
+        legPositions.forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.74, 0.05), metalMat);
+          leg.position.set(lx, 0.37, lz);
+          g.add(leg);
+        });
+
+        // Silla
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.44), woodMat);
+        seat.position.set(0, 0.45, 0.05);
+        g.add(seat);
+
+        const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.05), woodMat);
+        backRest.position.set(0, 0.74, 0.25);
+        g.add(backRest);
+
+        const cLegs = [[-0.2, -0.14], [0.2, -0.14], [-0.2, 0.24], [0.2, 0.24]];
+        cLegs.forEach(([cx, cz]) => {
+          const h = cz > 0 ? 0.88 : 0.45;
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, h, 0.04), metalMat);
+          leg.position.set(cx, h / 2, cz);
+          g.add(leg);
+        });
+
+        scene.add(g);
+        return g;
+      }
+
+      // ==========================================
+      // PERSONAJES (GALLO Y ALE)
+      // ==========================================
+      const skinTanLight = matPS1('#cfa17e', 10); // Morocho pero más blanquito que morocho
+     
