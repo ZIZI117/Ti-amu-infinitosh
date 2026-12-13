@@ -1,0 +1,462 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>14/05/26 - Nuestra Historia</title>
+    <!-- Tailwind CSS para estructura y utilidades responsivas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Pixel Art Retro + Fuente Legible -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js para efectos de sonido retro sintetizados sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* Configuración general y prevención de scroll accidental en celulares */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            background-color: #ffd6e7;
+        }
+
+        .font-retro {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        /* Fondo rosado con degradado suave y romántico */
+        #intro-screen {
+            background: radial-gradient(circle at center, #ffe6f0 0%, #ffb3d1 65%, #ff85b3 100%);
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        /* Canvas de lluvia de corazones */
+        #hearts-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Animación de latido suave para el corazón central */
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 12px 24px rgba(225, 29, 72, 0.45));
+            }
+            14% {
+                transform: scale(1.07);
+                filter: drop-shadow(0 16px 32px rgba(225, 29, 72, 0.65));
+            }
+            28% {
+                transform: scale(1);
+            }
+            42% {
+                transform: scale(1.05);
+                filter: drop-shadow(0 14px 28px rgba(225, 29, 72, 0.55));
+            }
+            70% {
+                transform: scale(1);
+            }
+        }
+
+        .heart-pulse {
+            animation: heartbeat 2.2s infinite ease-in-out;
+        }
+
+        /* Estilo de botón retro con relieve 3D táctil */
+        .retro-btn {
+            background: linear-gradient(180deg, #ff4d88 0%, #e6005c 100%);
+            border: 4px solid #ffffff;
+            box-shadow: 0 6px 0 #99003d, 0 12px 20px rgba(153, 0, 61, 0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s ease;
+        }
+
+        .retro-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #99003d, 0 6px 10px rgba(153, 0, 61, 0.35);
+        }
+
+        /* Pantalla negra cinematográfica */
+        #black-cutscene {
+            background-color: #000000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s ease-in-out;
+            z-index: 20;
+        }
+
+        #black-cutscene.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Texto animado en la pantalla negra (blanco brillante para máxima legibilidad sobre negro) */
+        .cutscene-text {
+            color: #ffffff;
+            text-shadow: 0 0 14px rgba(255, 182, 213, 0.65);
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.45s ease-in-out, transform 0.45s ease-in-out;
+        }
+
+        .cutscene-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Pantalla base del juego (donde arrancará el Nivel 1) */
+        #game-stage {
+            background-color: #120d1d;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 30;
+        }
+
+        #game-stage.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="relative w-full h-full">
+
+    <!-- ==========================================
+         1. PANTALLA INICIAL (FONDO ROSADO + CORAZÓN)
+         ========================================== -->
+    <main id="intro-screen" class="relative w-full h-full flex flex-col items-center justify-center px-6 overflow-hidden">
+        <!-- Lluvia de corazones en el fondo -->
+        <canvas id="hearts-canvas"></canvas>
+
+        <!-- Contenedor central por encima de la lluvia -->
+        <div class="relative z-10 flex flex-col items-center justify-center w-full max-w-md text-center">
+            
+            <!-- Corazón gigante Pixel-Art / Retro SVG con la fecha en el medio -->
+            <div class="heart-pulse relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center mb-8">
+                <!-- SVG de Corazón estilo Pixel Art con brillo interior -->
+                <svg viewBox="0 0 16 15" class="w-full h-full overflow-visible" shape-rendering="crispEdges" aria-label="Corazón 14/05/26">
+                    <!-- Borde blanco exterior suave -->
+                    <path fill="#ffffff" d="
+                        M2,1 h4 v1 h1 v1 h2 v-1 h1 v-1 h4 v1 h1 v5 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-2 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 v-5 h1 z
+                    "/>
+                    <!-- Relleno rojo/rosa vibrante del corazón -->
+                    <path fill="#ff1e6e" d="
+                        M3,2 h3 v1 h1 v1 h2 v-1 h1 v-1 h3 v1 h1 v4 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-2 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 v-4 h1 z
+                    "/>
+                    <!-- Sombra inferior derecha para darle volumen -->
+                    <path fill="#c90d50" d="
+                        M13,3 h1 v4 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-2 v-1 h1 v-1 h1 v-1 h1 v-1 h1 v-1 h1 v-2 h1 v-4 z
+                    "/>
+                    <!-- Brillo pixelado arriba a la izquierda -->
+                    <path fill="#ff99be" d="
+                        M3,3 h2 v1 h-1 v2 h-1 v-3 z
+                    "/>
+                </svg>
+
+                <!-- Texto de la fecha centrado dentro del corazón -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pb-3 pointer-events-none">
+                    <span class="font-retro text-white text-lg sm:text-xl tracking-wider drop-shadow-[0_3px_0_rgba(130,0,48,0.9)]">
+                        14/05/26
+                    </span>
+                </div>
+            </div>
+
+            <!-- Botón debajo del corazón -->
+            <button id="start-btn" type="button" class="retro-btn font-retro text-white text-sm sm:text-base px-8 py-4 rounded-2xl cursor-pointer tracking-wide">
+                que paso?
+            </button>
+        </div>
+    </main>
+
+    <!-- ==========================================
+         2. SECUENCIA DE PANTALLA NEGRA Y MENSAJES
+         ========================================== -->
+    <section id="black-cutscene" class="fixed inset-0 w-full h-full flex items-center justify-center px-6 text-center">
+        <p id="cutscene-message" class="cutscene-text font-retro text-base sm:text-xl md:text-2xl leading-relaxed max-w-lg"></p>
+    </section>
+
+    <!-- ==========================================
+         3. TRANSICIÓN AL JUEGO (BASE PARA NIVEL 1)
+         ========================================== -->
+    <section id="game-stage" class="fixed inset-0 w-full h-full flex flex-col items-center justify-between p-5 text-white">
+        <!-- Barra superior estilo juego retro -->
+        <div class="w-full max-w-lg flex items-center justify-between border-b-2 border-pink-500/30 pb-3">
+            <div class="flex items-center gap-2">
+                <span class="text-pink-400 text-lg">♥</span>
+                <span class="font-retro text-xs sm:text-sm text-pink-200">14/05/26</span>
+            </div>
+            <button id="replay-btn" type="button" class="text-xs font-retro bg-white/10 hover:bg-white/20 active:bg-white/30 text-pink-200 px-3 py-2 rounded-lg border border-pink-400/30 transition">
+                Repetir intro
+            </button>
+        </div>
+
+        <!-- Área central donde irá el canvas del juego -->
+        <div class="flex flex-col items-center justify-center text-center my-auto max-w-md px-4">
+            <div class="w-16 h-16 mb-5 rounded-2xl bg-pink-500/20 border-2 border-pink-400 flex items-center justify-center animate-bounce">
+                <span class="text-3xl">🎮</span>
+            </div>
+            <h2 class="font-retro text-base sm:text-lg text-pink-400 mb-3 leading-snug">
+                NIVEL 1 LISTO PARA ARMAR
+            </h2>
+            <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                ¡Intro completada! Decime cómo arranca el Nivel 1 (el escenario, los diálogos o los pibes) y lo programamos acá mismo.
+            </p>
+        </div>
+
+        <!-- Pie de pantalla -->
+        <div class="w-full max-w-lg text-center text-xs text-pink-300/60 pb-2">
+            Hecho con ♥ para Sol
+        </div>
+    </section>
+
+    <script>
+        /**
+         * LÓGICA DE LLUVIA DE CORAZONES Y SECUENCIA CINEMATOGRÁFICA
+         */
+        (function () {
+            const canvas = document.getElementById('hearts-canvas');
+            const ctx = canvas.getContext('2d');
+            const startBtn = document.getElementById('start-btn');
+            const replayBtn = document.getElementById('replay-btn');
+            const introScreen = document.getElementById('intro-screen');
+            const blackCutscene = document.getElementById('black-cutscene');
+            const cutsceneMessage = document.getElementById('cutscene-message');
+            const gameStage = document.getElementById('game-stage');
+
+            let hearts = [];
+            let animationFrameId = null;
+            let isSequenceRunning = false;
+
+            // Paleta de tonos rosados/rojos para los corazones que caen
+            const heartColors = ['#ff1e6e', '#ff5c97', '#ff85b3', '#e6005c', '#ffffff'];
+
+            /**
+             * Ajusta el tamaño del canvas al viewport actual de forma responsiva
+             */
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            /**
+             * Crea un objeto corazón con posición, tamaño, velocidad y balanceo aleatorio
+             */
+            function createHeart(startAtTop = false) {
+                const size = Math.random() * 14 + 10; // Tamaño entre 10px y 24px
+                return {
+                    x: Math.random() * canvas.width,
+                    y: startAtTop ? -size * 2 : Math.random() * canvas.height,
+                    size: size,
+                    speedY: Math.random() * 1.6 + 0.9,
+                    swaySpeed: Math.random() * 0.03 + 0.01,
+                    swayOffset: Math.random() * Math.PI * 2,
+                    opacity: Math.random() * 0.55 + 0.35,
+                    color: heartColors[Math.floor(Math.random() * heartColors.length)]
+                };
+            }
+
+            /**
+             * Inicializa la cantidad de corazones según el ancho de pantalla
+             */
+            function initHearts() {
+                hearts = [];
+                const count = Math.min(45, Math.floor((canvas.width * canvas.height) / 14000));
+                for (let i = 0; i < count; i++) {
+                    hearts.push(createHeart(false));
+                }
+            }
+
+            /**
+             * Dibuja un corazón estilo pixelado en el canvas
+             */
+            function drawPixelHeart(x, y, size, color, opacity) {
+                ctx.save();
+                ctx.globalAlpha = opacity;
+                ctx.fillStyle = color;
+
+                // Matriz simple de 7x6 para corazón pixel art nítido
+                const pattern = [
+                    [0, 1, 1, 0, 1, 1, 0],
+                    [1, 1, 1, 1, 1, 1, 1],
+                    [1, 1, 1, 1, 1, 1, 1],
+                    [0, 1, 1, 1, 1, 1, 0],
+                    [0, 0, 1, 1, 1, 0, 0],
+                    [0, 0, 0, 1, 0, 0, 0]
+                ];
+
+                const pixelSize = size / 7;
+                for (let row = 0; row < pattern.length; row++) {
+                    for (let col = 0; col < pattern[row].length; col++) {
+                        if (pattern[row][col] === 1) {
+                            ctx.fillRect(
+                                Math.round(x + col * pixelSize),
+                                Math.round(y + row * pixelSize),
+                                Math.ceil(pixelSize),
+                                Math.ceil(pixelSize)
+                            );
+                        }
+                    }
+                }
+                ctx.restore();
+            }
+
+            /**
+             * Bucle principal de animación de lluvia de corazones
+             */
+            function animateHearts() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = 0; i < hearts.length; i++) {
+                    const h = hearts[i];
+                    h.y += h.speedY;
+                    h.swayOffset += h.swaySpeed;
+                    const currentX = h.x + Math.sin(h.swayOffset) * 14;
+
+                    drawPixelHeart(currentX, h.y, h.size, h.color, h.opacity);
+
+                    // Reinicia el corazón arriba cuando sale por abajo
+                    if (h.y > canvas.height + h.size) {
+                        hearts[i] = createHeart(true);
+                    }
+                }
+
+                animationFrameId = requestAnimationFrame(animateHearts);
+            }
+
+            /**
+             * Efecto de sonido retro sutil usando Tone.js al tocar botones o cambiar texto
+             */
+            function playRetroTone(note = 'C5', duration = '16n') {
+                try {
+                    if (typeof Tone !== 'undefined') {
+                        if (Tone.context.state !== 'running') {
+                            Tone.start();
+                        }
+                        const synth = new Tone.Synth({
+                            oscillator: { type: 'triangle' },
+                            envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.2 }
+                        }).toDestination();
+                        synth.volume.value = -12;
+                        synth.triggerAttackRelease(note, duration);
+                    }
+                } catch (e) {
+                    // Silenciar errores si el navegador bloquea el audio
+                }
+            }
+
+            /**
+             * Promesa auxiliar para pausas precisas en la secuencia
+             */
+            function wait(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            /**
+             * Muestra un mensaje en la pantalla negra, lo mantiene 1 segundo y lo desvanece
+             */
+            async function showCutscenePhrase(text, visibleDurationMs = 1000) {
+                cutsceneMessage.textContent = text;
+                // Pequeño frame para asegurar transición CSS limpia
+                await wait(50);
+                cutsceneMessage.classList.add('visible');
+
+                // Tiempo que permanece visible en pantalla
+                await wait(visibleDurationMs);
+
+                // Desvanecer
+                cutsceneMessage.classList.remove('visible');
+                await wait(480); // Espera a que termine el fade-out CSS
+            }
+
+            /**
+             * Ejecuta toda la secuencia narrativa al presionar "que paso?"
+             */
+            async function startIntroSequence() {
+                if (isSequenceRunning) return;
+                isSequenceRunning = true;
+
+                playRetroTone('E5', '16n');
+
+                // 1. Fundido a pantalla negra
+                blackCutscene.classList.add('active');
+                await wait(800);
+
+                // Detenemos el canvas de corazones de fondo para ahorrar batería en el cel
+                if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                }
+
+                // 2. Primer mensaje: "Te olvidaste amor?" (1 segundo visible + desvanecimiento)
+                playRetroTone('C5', '32n');
+                await showCutscenePhrase('Te olvidaste amor?', 1000);
+
+                // 3. Segundo mensaje: "Mira te muestro amor" (1 segundo visible + desvanecimiento)
+                playRetroTone('D5', '32n');
+                await showCutscenePhrase('Mira te muestro amor', 1000);
+
+                // 4. Tercer mensaje: "..." (1 segundo visible + desvanecimiento)
+                playRetroTone('E5', '32n');
+                await showCutscenePhrase('...', 1000);
+
+                // 5. Transición al escenario del juego
+                playRetroTone('G5', '8n');
+                gameStage.classList.add('active');
+                await wait(600);
+                blackCutscene.classList.remove('active');
+
+                isSequenceRunning = false;
+            }
+
+            /**
+             * Reinicia la intro para volver a probarla cuando quieras
+             */
+            function resetIntro() {
+                if (isSequenceRunning) return;
+                playRetroTone('C5', '16n');
+                gameStage.classList.remove('active');
+                blackCutscene.classList.remove('active');
+                cutsceneMessage.classList.remove('visible');
+                cutsceneMessage.textContent = '';
+
+                if (!animationFrameId) {
+                    animateHearts();
+                }
+            }
+
+            // Event Listeners
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initHearts();
+            });
+
+            startBtn.addEventListener('click', startIntroSequence);
+            replayBtn.addEventListener('click', resetIntro);
+
+            // Arranque inicial al cargar la ventana
+            window.onload = function () {
+                resizeCanvas();
+                initHearts();
+                animateHearts();
+            };
+        })();
+    </script>
+</body>
+</html>
+```
