@@ -133,9 +133,58 @@
             opacity: 1;
             pointer-events: auto;
         }
+
+        /* Overlay de bloqueo de orientación vertical (requiere jugar de costado) */
+        #landscape-lock-overlay {
+            background: linear-gradient(160deg, #1b0b18 0%, #2d0d24 55%, #140814 100%);
+            z-index: 9999;
+            display: none;
+        }
+
+        #landscape-lock-overlay.is-visible {
+            display: flex;
+        }
+
+        @keyframes rotatePhoneHint {
+            0%, 20% {
+                transform: rotate(0deg);
+            }
+            55%, 80% {
+                transform: rotate(-90deg);
+            }
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+
+        .phone-rotate-anim {
+            animation: rotatePhoneHint 2.2s infinite ease-in-out;
+        }
     </style>
 </head>
 <body class="relative w-full h-full">
+
+    <!-- ==========================================
+         0. BLOQUEO EN MODO VERTICAL (JUGAR DE COSTADO)
+         ========================================== -->
+    <aside id="landscape-lock-overlay" class="fixed inset-0 w-full h-full flex-col items-center justify-center px-6 text-center text-white" aria-live="polite">
+        <div class="w-24 h-24 mb-5 rounded-3xl bg-pink-500/20 border-2 border-pink-400/70 flex items-center justify-center shadow-[0_0_28px_rgba(255,77,136,0.35)]">
+            <svg viewBox="0 0 64 64" class="w-14 h-14 phone-rotate-anim text-pink-300" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="19" y="10" width="26" height="44" rx="5" fill="#ff4d88" fill-opacity="0.22" />
+                <line x1="29" y1="15" x2="35" y2="15" />
+                <circle cx="32" cy="48" r="2" fill="currentColor" stroke="none" />
+                <path d="M10 32a22 22 0 0 1 11-19" stroke="#ff99be" stroke-width="2.5" />
+                <polyline points="17 11 21 13 19 17" stroke="#ff99be" stroke-width="2.5" />
+            </svg>
+        </div>
+
+        <p class="font-retro text-sm sm:text-base text-pink-300 mb-3 leading-relaxed">
+            Girá el celu de costado
+        </p>
+        <p class="text-sm sm:text-base text-pink-100/90 max-w-sm leading-relaxed">
+            Sí o sí se juega en horizontal para vivir la historia como corresponde.
+        </p>
+    </aside>
 
     <!-- ==========================================
          1. PANTALLA INICIAL (FONDO ROSADO + CORAZÓN)
@@ -242,9 +291,64 @@
             let hearts = [];
             let animationFrameId = null;
             let isSequenceRunning = false;
+            let isPortraitLocked = false;
+
+            const landscapeOverlay = document.getElementById('landscape-lock-overlay');
 
             // Paleta de tonos rosados/rojos para los corazones que caen
             const heartColors = ['#ff1e6e', '#ff5c97', '#ff85b3', '#e6005c', '#ffffff'];
+
+            /**
+             * Detecta si el viewport actual está en orientación vertical (portrait)
+             */
+            function checkIsPortrait() {
+                if (window.matchMedia) {
+                    const mqPortrait = window.matchMedia('(orientation: portrait)');
+                    if (typeof mqPortrait.matches === 'boolean') {
+                        return window.innerHeight > window.innerWidth || mqPortrait.matches;
+                    }
+                }
+                return window.innerHeight > window.innerWidth;
+            }
+
+            /**
+             * Intenta bloquear la orientación en horizontal cuando hay gesto del usuario
+             */
+            async function tryLockLandscapeOrientation() {
+                try {
+                    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                        await screen.orientation.lock('landscape');
+                    }
+                } catch (err) {
+                    // Muchos navegadores móviles restringen el bloqueo fuera de fullscreen o PWA
+                }
+            }
+
+            /**
+             * Actualiza el cartel de bloqueo si está en vertical y reanuda/pausa la lluvia
+             */
+            function syncOrientationState() {
+                const portraitNow = checkIsPortrait();
+                isPortraitLocked = portraitNow;
+
+                if (landscapeOverlay) {
+                    landscapeOverlay.classList.toggle('is-visible', portraitNow);
+                }
+
+                if (portraitNow) {
+                    if (animationFrameId) {
+                        cancelAnimationFrame(animationFrameId);
+                        animationFrameId = null;
+                    }
+                } else {
+                    resizeCanvas();
+                    initHearts();
+                    const onIntro = !blackCutscene.classList.contains('active') && !gameStage.classList.contains('active');
+                    if (onIntro && !animationFrameId) {
+                        animateHearts();
+                    }
+                }
+            }
 
             /**
              * Ajusta el tamaño del canvas al viewport actual de forma responsiva
@@ -371,92 +475,4 @@
              * Muestra un mensaje en la pantalla negra, lo mantiene 1 segundo y lo desvanece
              */
             async function showCutscenePhrase(text, visibleDurationMs = 1000) {
-                cutsceneMessage.textContent = text;
-                // Pequeño frame para asegurar transición CSS limpia
-                await wait(50);
-                cutsceneMessage.classList.add('visible');
-
-                // Tiempo que permanece visible en pantalla
-                await wait(visibleDurationMs);
-
-                // Desvanecer
-                cutsceneMessage.classList.remove('visible');
-                await wait(480); // Espera a que termine el fade-out CSS
-            }
-
-            /**
-             * Ejecuta toda la secuencia narrativa al presionar "que paso?"
-             */
-            async function startIntroSequence() {
-                if (isSequenceRunning) return;
-                isSequenceRunning = true;
-
-                playRetroTone('E5', '16n');
-
-                // 1. Fundido a pantalla negra
-                blackCutscene.classList.add('active');
-                await wait(800);
-
-                // Detenemos el canvas de corazones de fondo para ahorrar batería en el cel
-                if (animationFrameId) {
-                    cancelAnimationFrame(animationFrameId);
-                    animationFrameId = null;
-                }
-
-                // 2. Primer mensaje: "Te olvidaste amor?" (1 segundo visible + desvanecimiento)
-                playRetroTone('C5', '32n');
-                await showCutscenePhrase('Te olvidaste amor?', 1000);
-
-                // 3. Segundo mensaje: "Mira te muestro amor" (1 segundo visible + desvanecimiento)
-                playRetroTone('D5', '32n');
-                await showCutscenePhrase('Mira te muestro amor', 1000);
-
-                // 4. Tercer mensaje: "..." (1 segundo visible + desvanecimiento)
-                playRetroTone('E5', '32n');
-                await showCutscenePhrase('...', 1000);
-
-                // 5. Transición al escenario del juego
-                playRetroTone('G5', '8n');
-                gameStage.classList.add('active');
-                await wait(600);
-                blackCutscene.classList.remove('active');
-
-                isSequenceRunning = false;
-            }
-
-            /**
-             * Reinicia la intro para volver a probarla cuando quieras
-             */
-            function resetIntro() {
-                if (isSequenceRunning) return;
-                playRetroTone('C5', '16n');
-                gameStage.classList.remove('active');
-                blackCutscene.classList.remove('active');
-                cutsceneMessage.classList.remove('visible');
-                cutsceneMessage.textContent = '';
-
-                if (!animationFrameId) {
-                    animateHearts();
-                }
-            }
-
-            // Event Listeners
-            window.addEventListener('resize', () => {
-                resizeCanvas();
-                initHearts();
-            });
-
-            startBtn.addEventListener('click', startIntroSequence);
-            replayBtn.addEventListener('click', resetIntro);
-
-            // Arranque inicial al cargar la ventana
-            window.onload = function () {
-                resizeCanvas();
-                initHearts();
-                animateHearts();
-            };
-        })();
-    </script>
-</body>
-</html>
-```
+                cutsceneMe
